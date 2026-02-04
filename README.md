@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 🇰🇭 Explore Cambodia - Tourism Booking Platform
 
 [![Next.js](https://img.shields.io/badge/Next.js-15.2.4-black)](https://nextjs.org/)
@@ -545,3 +546,7 @@ For support, email your-email@example.com or open an issue in the repository.
 ---
 
 **Last Updated:** October 15, 2025
+=======
+# PlanTech
+This website was not good enough 
+>>>>>>> 2f76e6262b7dbbf9f26d8d377b5c65b873c035f1
