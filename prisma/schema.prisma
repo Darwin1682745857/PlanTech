@@ -1,0 +1,1166 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native"]
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model activity_logs {
+  id          Int          @id @default(autoincrement())
+  adminId     Int?
+  userId      Int?
+  action      String       @db.VarChar(100)
+  entity      String       @db.VarChar(100)
+  entityId    Int?
+  details     Json?
+  ipAddress   String?      @db.VarChar(50)
+  userAgent   String?      @db.VarChar(500)
+  createdAt   DateTime     @default(now())
+  admin_users admin_users? @relation(fields: [adminId], references: [id])
+
+  @@index([action])
+  @@index([adminId])
+  @@index([entity])
+}
+
+model admin_users {
+  id                   Int                    @id @default(autoincrement())
+  email                String                 @unique @db.VarChar(255)
+  passwordHash         String                 @db.VarChar(255)
+  name                 String                 @db.VarChar(100)
+  role                 String                 @default("admin") @db.VarChar(50)
+  permissions          Json?
+  isActive             Boolean                @default(true)
+  lastLogin            DateTime?
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @default(now()) @updatedAt
+  activity_logs        activity_logs[]
+  blogs                blogs[]
+  booking_destinations booking_destinations[]
+  booking_experiences  booking_experiences[]
+  booking_tours        booking_tours[]
+  experiences          experiences[]
+  gallery              gallery[]
+  review_responses     review_responses[]
+
+  @@index([email])
+  @@index([role])
+}
+
+model attractions {
+  id            Int          @id @default(autoincrement())
+  destinationId Int
+  name          String       @db.VarChar(255)
+  description   String?      @db.Text
+  type          String?      @db.VarChar(100)
+  latitude      Float?
+  longitude     Float?
+  address       String?      @db.VarChar(500)
+  image         String?      @db.VarChar(500)
+  rating        Float?
+  entryFee      Decimal?     @db.Decimal(10, 2)
+  openingHours  Json?
+  isActive      Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  destinations  destinations @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@index([destinationId])
+  @@index([type])
+}
+
+model blogs {
+  id              Int           @id @default(autoincrement())
+  title           String        @db.VarChar(255)
+  slug            String        @unique @db.VarChar(255)
+  content         String        @db.LongText
+  excerpt         String?       @db.Text
+  image           String?       @db.VarChar(500)
+  author          String        @db.VarChar(100)
+  category        String        @db.VarChar(100)
+  destinationId   Int?
+  published       Boolean       @default(false)
+  views           Int           @default(0)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @default(now()) @updatedAt
+  createdBy       Int?
+  metaTitle       String?       @db.VarChar(255)
+  metaDescription String?       @db.VarChar(500)
+  admin_users     admin_users?  @relation(fields: [createdBy], references: [id])
+  destinations    destinations? @relation(fields: [destinationId], references: [id])
+
+  @@index([category])
+  @@index([createdBy])
+  @@index([destinationId])
+  @@index([published])
+  @@index([slug])
+}
+
+model booking_destinations {
+  id              Int          @id @default(autoincrement())
+  destinationId   Int
+  userId          Int?
+  firstName       String       @db.VarChar(100)
+  lastName        String       @db.VarChar(100)
+  email           String       @db.VarChar(255)
+  phone           String       @db.VarChar(50)
+  checkInDate     DateTime
+  checkOutDate    DateTime
+  guests          Int          @default(1)
+  totalPrice      Decimal      @db.Decimal(10, 2)
+  status          String       @default("pending") @db.VarChar(50)
+  specialRequests String?      @db.Text
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  createdBy       Int?
+  admin_users     admin_users? @relation(fields: [createdBy], references: [id])
+  destinations    destinations @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  users           users?       @relation(fields: [userId], references: [id])
+
+  @@index([createdBy])
+  @@index([destinationId])
+  @@index([email])
+  @@index([status])
+  @@index([userId])
+}
+
+model booking_experiences {
+  id              Int          @id @default(autoincrement())
+  experienceId    Int
+  userId          Int?
+  firstName       String       @db.VarChar(100)
+  lastName        String       @db.VarChar(100)
+  email           String       @db.VarChar(255)
+  phone           String       @db.VarChar(50)
+  date            DateTime
+  guests          Int          @default(1)
+  totalPrice      Decimal      @db.Decimal(10, 2)
+  status          String       @default("pending") @db.VarChar(50)
+  specialRequests String?      @db.Text
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  createdBy       Int?
+  admin_users     admin_users? @relation(fields: [createdBy], references: [id])
+  experiences     experiences  @relation(fields: [experienceId], references: [id], onDelete: Cascade)
+  users           users?       @relation(fields: [userId], references: [id])
+
+  @@index([createdBy])
+  @@index([email])
+  @@index([experienceId])
+  @@index([status])
+  @@index([userId])
+}
+
+model booking_tours {
+  id              Int          @id @default(autoincrement())
+  tourId          Int
+  userId          Int?
+  firstName       String       @db.VarChar(100)
+  lastName        String       @db.VarChar(100)
+  email           String       @db.VarChar(255)
+  phone           String       @db.VarChar(50)
+  date            DateTime
+  guests          Int          @default(1)
+  totalPrice      Decimal      @db.Decimal(10, 2)
+  status          String       @default("pending") @db.VarChar(50)
+  specialRequests String?      @db.Text
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  createdBy       Int?
+  admin_users     admin_users? @relation(fields: [createdBy], references: [id])
+  tours           tours        @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  users           users?       @relation(fields: [userId], references: [id])
+
+  @@index([createdBy])
+  @@index([email])
+  @@index([status])
+  @@index([tourId])
+  @@index([userId])
+}
+
+model bookings {
+  id              Int          @id @default(autoincrement())
+  tourId          Int
+  userId          Int?
+  firstName       String       @db.VarChar(100)
+  lastName        String       @db.VarChar(100)
+  email           String       @db.VarChar(255)
+  phone           String       @db.VarChar(50)
+  date            DateTime
+  guests          Int          @default(1)
+  totalPrice      Decimal      @db.Decimal(10, 2)
+  promoCodeId     Int?
+  discountAmount  Decimal?     @db.Decimal(10, 2)
+  status          String       @default("pending") @db.VarChar(50)
+  specialRequests String?      @db.Text
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @default(now()) @updatedAt
+  promo_codes     promo_codes? @relation(fields: [promoCodeId], references: [id])
+  tours           tours        @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  users           users?       @relation(fields: [userId], references: [id])
+  payments        payments[]
+
+  @@index([email])
+  @@index([promoCodeId])
+  @@index([status])
+  @@index([tourId])
+  @@index([userId])
+}
+
+// destinations admin
+model destinations {
+  id                   Int                    @id @default(autoincrement())
+  name                 String                 @db.VarChar(255)
+  slug                 String?                @unique @db.VarChar(255)
+  description          String                 @db.Text
+  location             String                 @db.VarChar(255)
+  provinceId           Int?
+  // Add these two lines:
+  latitude             Float?
+  longitude            Float?
+  image                String?                @db.VarChar(500)
+  images               Json? // Array of additional image URLs
+  rating               Float?                 @default(0)
+  price                Decimal?               @db.Decimal(10, 2)
+  category             String                 @db.VarChar(100)
+  featured             Boolean                @default(false)
+  isActive             Boolean                @default(true)
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @default(now()) @updatedAt
+  metaTitle            String?                @db.VarChar(255)
+  metaDescription      String?                @db.VarChar(500)
+  metaKeywords         String?                @db.VarChar(500)
+  attractions          attractions[]
+  blogs                blogs[]
+  booking_destinations booking_destinations[]
+  experiences          experiences[]
+  provinces            provinces?             @relation(fields: [provinceId], references: [id])
+  reviews              reviews[]
+  tours                tours[]
+  weather_info         weather_info[]
+
+  @@index([category])
+  @@index([featured])
+  @@index([provinceId])
+  @@index([slug])
+}
+
+model experiences {
+  id                  Int                   @id @default(autoincrement())
+  title               String                @db.VarChar(255)
+  slug                String?               @unique @db.VarChar(255)
+  description         String                @db.Text
+  category            String                @db.VarChar(100)
+  destinationId       Int?
+  provinceId          Int?
+  // These MUST be here, inside 'experiences'
+  latitude            Float?
+  longitude           Float?
+  image               String?               @db.VarChar(500)
+  images              Json? // Array of additional image URLs
+  duration            String?               @db.VarChar(100)
+  price               Decimal?              @db.Decimal(10, 2)
+  rating              Float?                @default(0)
+  featured            Boolean               @default(false)
+  mapLink             String?               @db.VarChar(500)
+  location            String?               @db.VarChar(255)
+  maxGroupSize        Int?
+  difficulty          String?               @db.VarChar(50)
+  highlights          Json?
+  included            Json?
+  excluded            Json?
+  googleMapsUrl       String?               @db.VarChar(500)
+  isActive            Boolean               @default(true)
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @default(now()) @updatedAt
+  createdBy           Int?
+  booking_experiences booking_experiences[]
+  admin_users         admin_users?          @relation(fields: [createdBy], references: [id])
+  destinations        destinations?         @relation(fields: [destinationId], references: [id])
+  provinces           provinces?            @relation(fields: [provinceId], references: [id])
+  reviews             reviews[]
+
+  @@index([category])
+  @@index([createdBy])
+  @@index([destinationId])
+  @@index([featured])
+  @@index([provinceId])
+  @@index([slug])
+}
+
+model faqs {
+  id        Int      @id @default(autoincrement())
+  category  String   @db.VarChar(100)
+  question  String   @db.VarChar(500)
+  answer    String   @db.Text
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([category])
+  @@index([isActive])
+}
+
+model favorites {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  itemType  String   @db.VarChar(50)
+  itemId    Int
+  createdAt DateTime @default(now())
+  users     users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemType, itemId])
+  @@index([userId])
+}
+
+model gallery {
+  id          Int          @id @default(autoincrement())
+  title       String?      @db.VarChar(255)
+  description String?      @db.Text
+  imageUrl    String       @db.VarChar(500)
+  type        String       @db.VarChar(50)
+  referenceId Int?
+  isPrimary   Boolean      @default(false)
+  order       Int          @default(0)
+  isPublished Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @default(now()) @updatedAt
+  createdBy   Int?
+  admin_users admin_users? @relation(fields: [createdBy], references: [id])
+
+  @@index([createdBy])
+  @@index([isPrimary])
+  @@index([isPublished])
+  @@index([type, referenceId])
+}
+
+model loyalty_points {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  points    Int
+  type      String    @db.VarChar(50)
+  reason    String?   @db.VarChar(255)
+  bookingId Int?
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+  users     users     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([type])
+  @@index([userId])
+}
+
+model messages {
+  id        Int       @id @default(autoincrement())
+  userId    Int?
+  name      String    @db.VarChar(100)
+  email     String    @db.VarChar(255)
+  phone     String?   @db.VarChar(50)
+  subject   String    @db.VarChar(255)
+  message   String    @db.Text
+  status    String    @default("unread") @db.VarChar(50)
+  priority  String?   @default("normal") @db.VarChar(50)
+  repliedAt DateTime?
+  repliedBy Int?
+  reply     String?   @db.Text
+  createdAt DateTime  @default(now())
+  users     users?    @relation(fields: [userId], references: [id])
+
+  @@index([email])
+  @@index([status])
+  @@index([userId])
+}
+
+model newsletter_subscribers {
+  id          Int       @id @default(autoincrement())
+  email       String    @unique @db.VarChar(255)
+  name        String?   @db.VarChar(100)
+  isActive    Boolean   @default(true)
+  confirmedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([email])
+  @@index([isActive])
+}
+
+model notifications {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  type        String    @db.VarChar(50)
+  title       String    @db.VarChar(255)
+  message     String    @db.Text
+  relatedType String?   @db.VarChar(50)
+  relatedId   Int?
+  isRead      Boolean   @default(false)
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+  users       users     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([isRead])
+  @@index([userId])
+}
+
+model payment_methods {
+  id                    Int      @id @default(autoincrement())
+  userId                Int
+  type                  String   @db.VarChar(50)
+  cardLast4             String?  @db.VarChar(4)
+  cardBrand             String?  @db.VarChar(50)
+  cardExpMonth          Int?
+  cardExpYear           Int?
+  stripePaymentMethodId String?  @db.VarChar(255)
+  isDefault             Boolean  @default(false)
+  createdAt             DateTime @default(now())
+  users                 users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model payments {
+  id              Int       @id @default(autoincrement())
+  // bookingId is optional now because we support multiple booking tables (booking_tours, booking_experiences, booking_destinations)
+  // Keep as nullable to avoid FK errors for non-legacy bookings and store booking reference in gatewayResponse/details
+  bookingId       Int?
+  userId          Int?
+  amount          Decimal   @db.Decimal(10, 2)
+  currency        String    @default("USD") @db.VarChar(10)
+  paymentMethod   String    @db.VarChar(50)
+  transactionId   String?   @unique @db.VarChar(255)
+  status          String    @db.VarChar(50)
+  paidAt          DateTime?
+  refundedAt      DateTime?
+  refundAmount    Decimal?  @db.Decimal(10, 2)
+  billingName     String?   @db.VarChar(255)
+  billingEmail    String?   @db.VarChar(255)
+  billingAddress  Json?
+  gatewayResponse Json?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now()) @updatedAt
+  bookings        bookings? @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  users           users?    @relation(fields: [userId], references: [id])
+
+  @@index([status])
+  @@index([transactionId])
+  @@index([userId])
+}
+
+model promo_codes {
+  id             Int        @id @default(autoincrement())
+  code           String     @unique @db.VarChar(50)
+  description    String?    @db.VarChar(255)
+  discountType   String     @db.VarChar(50)
+  discountValue  Decimal    @db.Decimal(10, 2)
+  maxDiscount    Decimal?   @db.Decimal(10, 2)
+  minPurchase    Decimal?   @db.Decimal(10, 2)
+  maxUses        Int?
+  usedCount      Int        @default(0)
+  maxUsesPerUser Int?       @default(1)
+  validFrom      DateTime
+  validTo        DateTime
+  applicableTo   Json?
+  specificIds    Json?
+  isActive       Boolean    @default(true)
+  createdAt      DateTime   @default(now())
+  bookings       bookings[]
+
+  @@index([code])
+  @@index([isActive])
+}
+
+model review_responses {
+  id          Int          @id @default(autoincrement())
+  reviewId    Int
+  adminId     Int?
+  response    String       @db.Text
+  createdAt   DateTime     @default(now())
+  admin_users admin_users? @relation(fields: [adminId], references: [id])
+  reviews     reviews      @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@index([reviewId])
+}
+
+model reviews {
+  id               Int                @id @default(autoincrement())
+  userId           Int?
+  tourId           Int?
+  destinationId    Int?
+  experienceId     Int?
+  rating           Int
+  title            String?            @db.VarChar(255)
+  comment          String             @db.Text
+  photos           Json?
+  helpfulCount     Int                @default(0)
+  notHelpfulCount  Int                @default(0)
+  verified         Boolean            @default(false)
+  verifiedPurchase Boolean            @default(false)
+  status           String             @default("pending") @db.VarChar(50)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @default(now()) @updatedAt
+  review_responses review_responses[]
+  destinations     destinations?      @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  experiences      experiences?       @relation(fields: [experienceId], references: [id], onDelete: Cascade)
+  tours            tours?             @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  users            users?             @relation(fields: [userId], references: [id])
+
+  @@index([destinationId])
+  @@index([experienceId])
+  @@index([rating])
+  @@index([status])
+  @@index([tourId])
+  @@index([userId])
+}
+
+model testimonials {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  name      String   @db.VarChar(100)
+  role      String?  @db.VarChar(100)
+  photo     String?  @db.VarChar(500)
+  content   String   @db.Text
+  rating    Int
+  featured  Boolean  @default(false)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([featured])
+  @@index([isActive])
+}
+
+model tour_availability {
+  id             Int      @id @default(autoincrement())
+  tourId         Int
+  date           DateTime @db.Date
+  totalSlots     Int
+  bookedSlots    Int      @default(0)
+  availableSlots Int
+  specialPrice   Decimal? @db.Decimal(10, 2)
+  isAvailable    Boolean  @default(true)
+  tours          tours    @relation(fields: [tourId], references: [id], onDelete: Cascade)
+
+  @@unique([tourId, date])
+  @@index([date])
+  @@index([tourId])
+}
+
+model tour_pricing {
+  id           Int       @id @default(autoincrement())
+  tourId       Int
+  seasonType   String?   @db.VarChar(50)
+  validFrom    DateTime?
+  validTo      DateTime?
+  minGroupSize Int?
+  maxGroupSize Int?
+  adultPrice   Decimal   @db.Decimal(10, 2)
+  childPrice   Decimal?  @db.Decimal(10, 2)
+  infantPrice  Decimal?  @db.Decimal(10, 2)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  tours        tours     @relation(fields: [tourId], references: [id], onDelete: Cascade)
+
+  @@index([isActive])
+  @@index([tourId])
+}
+
+model tours {
+  id                 Int                 @id @default(autoincrement())
+  destinationId      Int
+  provinceId         Int?
+  title              String              @db.VarChar(255)
+  slug               String?             @unique @db.VarChar(255)
+  description        String              @db.Text
+  duration           String              @db.VarChar(100)
+  price              Decimal             @db.Decimal(10, 2)
+  maxGroupSize       Int?
+  difficulty         String?             @db.VarChar(50)
+  image              String?             @db.VarChar(500)
+  images             Json? // Array of additional image URLs
+  featured           Boolean             @default(false)
+  rating             Float?              @default(0)
+  totalReviews       Int                 @default(0)
+  mapLink            String?             @db.VarChar(500)
+  latitude           Float?
+  longitude          Float?
+  location           String?             @db.VarChar(255)
+  highlights         Json?
+  included           Json?
+  excluded           Json?
+  itinerary          Json?
+  availableFrom      DateTime?
+  availableTo        DateTime?
+  daysAvailable      Json?
+  cancellationPolicy String?             @db.Text
+  refundable         Boolean             @default(true)
+  isActive           Boolean             @default(true)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @default(now()) @updatedAt
+  booking_tours      booking_tours[]
+  bookings           bookings[]
+  reviews            reviews[]
+  tour_availability  tour_availability[]
+  tour_pricing       tour_pricing[]
+  tour_facilities    tour_facilities[]
+  destinations       destinations        @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  provinces          provinces?          @relation(fields: [provinceId], references: [id])
+
+  @@index([destinationId])
+  @@index([featured])
+  @@index([provinceId])
+  @@index([slug])
+}
+
+model users {
+  id                   Int                    @id @default(autoincrement())
+  email                String                 @unique @db.VarChar(255)
+  passwordHash         String                 @db.VarChar(255)
+  firstName            String                 @db.VarChar(100)
+  lastName             String                 @db.VarChar(100)
+  phone                String?                @db.VarChar(50)
+  avatar               String?                @db.VarChar(500)
+  emailVerified        Boolean                @default(false)
+  isActive             Boolean                @default(true)
+  lastLogin            DateTime?
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+  bio                  String?
+  location             String?
+  preferences          Json?
+  twoFactorEnabled     Boolean                @default(false)
+  booking_destinations booking_destinations[]
+  booking_experiences  booking_experiences[]
+  booking_tours        booking_tours[]
+  bookings             bookings[]
+  favorites            favorites[]
+  loyalty_points       loyalty_points[]
+  messages             messages[]
+  notifications        notifications[]
+  package_bookings     package_bookings[]
+  package_payments     package_payments[]
+  payment_methods      payment_methods[]
+  payments             payments[]
+  reviews              reviews[]
+  wishlist             wishlist[]
+
+  @@index([email])
+}
+
+model weather_info {
+  id            Int          @id @default(autoincrement())
+  destinationId Int
+  month         Int
+  avgTempHigh   Float?
+  avgTempLow    Float?
+  avgRainfall   Float?
+  avgHumidity   Int?
+  bestTime      Boolean      @default(false)
+  description   String?      @db.Text
+  destinations  destinations @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@unique([destinationId, month])
+  @@index([destinationId])
+}
+
+model wishlist {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  itemType  String   @db.VarChar(50)
+  itemId    Int
+  createdAt DateTime @default(now())
+  users     users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemType, itemId])
+  @@index([userId])
+}
+
+// ============================================================================
+// NEW MODELS - Added for complete tourism management system
+// ============================================================================
+
+// Guest - Stores guest information for non-registered bookings
+model guests {
+  id              Int       @id @default(autoincrement())
+  firstName       String    @db.VarChar(100)
+  lastName        String    @db.VarChar(100)
+  email           String    @db.VarChar(255)
+  phone           String    @db.VarChar(50)
+  nationality     String?   @db.VarChar(100)
+  passportNumber  String?   @db.VarChar(50)
+  dateOfBirth     DateTime?
+  gender          String?   @db.VarChar(20)
+  address         String?   @db.VarChar(500)
+  city            String?   @db.VarChar(100)
+  country         String?   @db.VarChar(100)
+  specialRequests String?   @db.Text
+  dietaryNeeds    String?   @db.VarChar(255)
+  emergencyName   String?   @db.VarChar(100)
+  emergencyPhone  String?   @db.VarChar(50)
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([email])
+  @@index([phone])
+}
+
+// Facilities - Hotel/Tour facilities and amenities
+model facilities {
+  id              Int               @id @default(autoincrement())
+  name            String            @db.VarChar(255)
+  icon            String?           @db.VarChar(100)
+  description     String?           @db.Text
+  category        String?           @db.VarChar(100)
+  isActive        Boolean           @default(true)
+  order           Int               @default(0)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  deletedAt       DateTime?
+  tour_facilities tour_facilities[]
+
+  @@index([category])
+  @@index([isActive])
+}
+
+// Junction table for Tours and Facilities (Many-to-Many)
+model tour_facilities {
+  id             Int        @id @default(autoincrement())
+  tourId         Int
+  facilityId     Int
+  isIncluded     Boolean    @default(true)
+  additionalCost Decimal?   @db.Decimal(10, 2)
+  createdAt      DateTime   @default(now())
+  tours          tours      @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  facilities     facilities @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  @@unique([tourId, facilityId])
+  @@index([tourId])
+  @@index([facilityId])
+}
+
+// Roles - User and Admin roles for RBAC
+model roles {
+  id               Int                @id @default(autoincrement())
+  name             String             @unique @db.VarChar(50)
+  slug             String             @unique @db.VarChar(50)
+  description      String?            @db.VarChar(255)
+  level            Int                @default(1)
+  isActive         Boolean            @default(true)
+  isSystem         Boolean            @default(false)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  role_permissions role_permissions[]
+
+  @@index([slug])
+  @@index([isActive])
+}
+
+// Permissions - Granular permissions for RBAC
+model permissions {
+  id               Int                @id @default(autoincrement())
+  name             String             @unique @db.VarChar(100)
+  slug             String             @unique @db.VarChar(100)
+  module           String             @db.VarChar(50)
+  category         String             @db.VarChar(50)
+  description      String?            @db.VarChar(255)
+  action           String             @db.VarChar(50)
+  resource         String             @db.VarChar(50)
+  level            Int                @default(1)
+  parentId         Int?
+  isActive         Boolean            @default(true)
+  isSystem         Boolean            @default(false)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  parent           permissions?       @relation("PermissionHierarchy", fields: [parentId], references: [id])
+  children         permissions[]      @relation("PermissionHierarchy")
+  role_permissions role_permissions[]
+
+  @@index([module])
+  @@index([slug])
+  @@index([isActive])
+}
+
+// Role-Permission junction table (Many-to-Many)
+model role_permissions {
+  id           Int         @id @default(autoincrement())
+  roleId       Int
+  permissionId Int
+  canCreate    Boolean     @default(false)
+  canRead      Boolean     @default(false)
+  canUpdate    Boolean     @default(false)
+  canDelete    Boolean     @default(false)
+  createdAt    DateTime    @default(now())
+  roles        roles       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permissions  permissions @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+}
+
+// About Us - Company information page content
+model about_us {
+  id                Int       @id @default(autoincrement())
+  title             String    @db.VarChar(255)
+  subtitle          String?   @db.VarChar(500)
+  description       String    @db.LongText
+  mission           String?   @db.Text
+  vision            String?   @db.Text
+  values            Json?
+  heroImage         String?   @db.VarChar(500)
+  videoUrl          String?   @db.VarChar(500)
+  gallery           Json?
+  teamTitle         String?   @db.VarChar(255)
+  teamDescription   String?   @db.Text
+  yearsOfExperience Int?
+  happyCustomers    Int?
+  toursConducted    Int?
+  countriesCovered  Int?
+  metaTitle         String?   @db.VarChar(255)
+  metaDescription   String?   @db.VarChar(500)
+  isActive          Boolean   @default(true)
+  publishedAt       DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  createdBy         Int?
+
+  @@index([isActive])
+}
+
+// Contact Details - Company contact information
+model contact_details {
+  id            Int      @id @default(autoincrement())
+  companyName   String   @db.VarChar(255)
+  tagline       String?  @db.VarChar(500)
+  email         String   @db.VarChar(255)
+  supportEmail  String?  @db.VarChar(255)
+  salesEmail    String?  @db.VarChar(255)
+  phone         String   @db.VarChar(50)
+  mobilePhone   String?  @db.VarChar(50)
+  whatsapp      String?  @db.VarChar(50)
+  fax           String?  @db.VarChar(50)
+  addressLine1  String   @db.VarChar(500)
+  addressLine2  String?  @db.VarChar(500)
+  city          String   @db.VarChar(100)
+  state         String?  @db.VarChar(100)
+  country       String   @db.VarChar(100)
+  postalCode    String   @db.VarChar(20)
+  latitude      Float?
+  longitude     Float?
+  facebook      String?  @db.VarChar(255)
+  instagram     String?  @db.VarChar(255)
+  twitter       String?  @db.VarChar(255)
+  youtube       String?  @db.VarChar(255)
+  linkedin      String?  @db.VarChar(255)
+  tiktok        String?  @db.VarChar(255)
+  businessHours Json?
+  timezone      String?  @db.VarChar(50)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  updatedBy     Int?
+
+  @@index([isActive])
+}
+
+// Banners - Homepage and promotional banners
+model banners {
+  id          Int       @id @default(autoincrement())
+  title       String    @db.VarChar(255)
+  subtitle    String?   @db.VarChar(500)
+  description String?   @db.Text
+  imageUrl    String    @db.VarChar(500)
+  mobileImage String?   @db.VarChar(500)
+  linkUrl     String?   @db.VarChar(500)
+  linkText    String?   @db.VarChar(100)
+  position    String    @db.VarChar(50)
+  type        String    @db.VarChar(50)
+  order       Int       @default(0)
+  startDate   DateTime?
+  endDate     DateTime?
+  isActive    Boolean   @default(true)
+  clicks      Int       @default(0)
+  views       Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  createdBy   Int?
+
+  @@index([position])
+  @@index([type])
+  @@index([isActive])
+  @@index([order])
+}
+
+// Tour Packages - Complete tour packages with multiple tours
+model tour_packages {
+  id                  Int                   @id @default(autoincrement())
+  packageName         String                @db.VarChar(255)
+  slug                String                @unique @db.VarChar(255)
+  packageCode         String?               @unique @db.VarChar(50)
+  shortDescription    String                @db.VarChar(500)
+  longDescription     String                @db.LongText
+  duration            String                @db.VarChar(100)
+  totalDays           Int
+  totalNights         Int
+  basePrice           Decimal               @db.Decimal(10, 2)
+  discountedPrice     Decimal?              @db.Decimal(10, 2)
+  pricePerPerson      Boolean               @default(true)
+  currency            String                @default("USD") @db.VarChar(10)
+  minGroupSize        Int                   @default(1)
+  maxGroupSize        Int
+  category            String                @db.VarChar(100)
+  packageType         String                @db.VarChar(50)
+  featuredImage       String?               @db.VarChar(500)
+  thumbnailImage      String?               @db.VarChar(500)
+  highlights          Json?
+  included            Json?
+  excluded            Json?
+  itinerary           Json?
+  tourIds             Json?
+  destinations        Json?
+  startLocation       String?               @db.VarChar(100)
+  endLocation         String?               @db.VarChar(100)
+  availableFrom       DateTime?
+  availableTo         DateTime?
+  seasonType          String?               @db.VarChar(50)
+  difficulty          String?               @db.VarChar(50)
+  suitableFor         Json?
+  ageRestriction      String?               @db.VarChar(100)
+  cancellationPolicy  String?               @db.Text
+  refundPolicy        String?               @db.Text
+  refundable          Boolean               @default(true)
+  rating              Float?                @default(0)
+  totalReviews        Int                   @default(0)
+  totalBookings       Int                   @default(0)
+  featured            Boolean               @default(false)
+  isPopular           Boolean               @default(false)
+  isBestSeller        Boolean               @default(false)
+  tags                Json?
+  metaTitle           String?               @db.VarChar(255)
+  metaDescription     String?               @db.VarChar(500)
+  metaKeywords        String?               @db.VarChar(500)
+  isActive            Boolean               @default(true)
+  publishedAt         DateTime?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  createdBy           Int?
+  updatedBy           Int?
+  tour_package_images tour_package_images[]
+  package_bookings    package_bookings[]
+
+  @@index([slug])
+  @@index([category])
+  @@index([packageType])
+  @@index([featured])
+  @@index([isActive])
+}
+
+// Tour Package Images - Images for tour packages
+model tour_package_images {
+  id            Int           @id @default(autoincrement())
+  packageId     Int
+  imageUrl      String        @db.VarChar(500)
+  title         String?       @db.VarChar(255)
+  alt           String?       @db.VarChar(255)
+  description   String?       @db.Text
+  imageType     String        @db.VarChar(50)
+  imageSize     Int?
+  width         Int?
+  height        Int?
+  isPrimary     Boolean       @default(false)
+  isFeatured    Boolean       @default(false)
+  order         Int           @default(0)
+  dayNumber     Int?
+  isPublished   Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  uploadedBy    Int?
+  tour_packages tour_packages @relation(fields: [packageId], references: [id], onDelete: Cascade)
+
+  @@index([packageId])
+  @@index([isPrimary])
+  @@index([imageType])
+  @@index([isPublished])
+}
+
+// Package Bookings - Bookings for tour packages
+model package_bookings {
+  id               Int               @id @default(autoincrement())
+  packageId        Int
+  userId           Int?
+  guestId          Int?
+  firstName        String            @db.VarChar(100)
+  lastName         String            @db.VarChar(100)
+  email            String            @db.VarChar(255)
+  phone            String            @db.VarChar(50)
+  startDate        DateTime
+  endDate          DateTime
+  guests           Int               @default(1)
+  adults           Int               @default(1)
+  children         Int               @default(0)
+  infants          Int               @default(0)
+  totalPrice       Decimal           @db.Decimal(10, 2)
+  discountAmount   Decimal?          @db.Decimal(10, 2)
+  promoCode        String?           @db.VarChar(50)
+  status           String            @default("pending") @db.VarChar(50)
+  paymentStatus    String            @default("unpaid") @db.VarChar(50)
+  specialRequests  String?           @db.Text
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  createdBy        Int?
+  tour_packages    tour_packages     @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  users            users?            @relation(fields: [userId], references: [id])
+  package_payments package_payments?
+
+  @@index([packageId])
+  @@index([userId])
+  @@index([email])
+  @@index([status])
+  @@index([paymentStatus])
+}
+
+// Package Payments - Payments for package bookings (1:1 with package_bookings)
+model package_payments {
+  id               Int              @id @default(autoincrement())
+  packageBookingId Int              @unique
+  userId           Int?
+  amount           Decimal          @db.Decimal(10, 2)
+  currency         String           @default("USD") @db.VarChar(10)
+  paymentMethod    String           @db.VarChar(50)
+  transactionId    String?          @unique @db.VarChar(255)
+  status           String           @db.VarChar(50)
+  paidAt           DateTime?
+  refundedAt       DateTime?
+  refundAmount     Decimal?         @db.Decimal(10, 2)
+  billingName      String?          @db.VarChar(255)
+  billingEmail     String?          @db.VarChar(255)
+  billingAddress   Json?
+  gatewayResponse  Json?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  package_bookings package_bookings @relation(fields: [packageBookingId], references: [id], onDelete: Cascade)
+  users            users?           @relation(fields: [userId], references: [id])
+
+  @@index([status])
+  @@index([transactionId])
+  @@index([userId])
+}
+
+// Settings - System-wide configuration settings
+model settings {
+  id           Int      @id @default(autoincrement())
+  category     String   @db.VarChar(100)
+  key          String   @unique @db.VarChar(100)
+  value        String   @db.Text
+  valueType    String   @db.VarChar(50)
+  label        String   @db.VarChar(255)
+  description  String?  @db.Text
+  group        String?  @db.VarChar(100)
+  inputType    String   @db.VarChar(50)
+  options      Json?
+  validation   Json?
+  defaultValue String?  @db.Text
+  order        Int      @default(0)
+  isPublic     Boolean  @default(false)
+  isActive     Boolean  @default(true)
+  isEditable   Boolean  @default(true)
+  isSystem     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  updatedBy    Int?
+
+  @@unique([category, key])
+  @@index([category])
+  @@index([key])
+  @@index([isActive])
+}
+
+model provinces {
+  id           Int            @id @default(autoincrement())
+  provinceCode String         @unique @db.VarChar(10)
+  provinceKh   String         @db.VarChar(100)
+  provinceEn   String         @db.VarChar(100)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @default(now()) @updatedAt
+  destinations destinations[]
+  experiences  experiences[]
+  tours        tours[]
+
+  @@index([provinceCode])
+  @@index([provinceEn])
+}
+
+// Promotional Banners for auto-slide hero sections
+model promoBanner {
+  id          Int       @id @default(autoincrement())
+  title       String    @db.VarChar(200)
+  subtitle    String    @db.VarChar(200)
+  description String    @db.Text
+  image       String    @db.VarChar(500)
+  buttonText  String    @db.VarChar(100)
+  buttonLink  String    @db.VarChar(500)
+  promoCode   String?   @db.VarChar(50)
+  discount    String?   @db.VarChar(50)
+  bgColor     String    @default("from-cambodia-500 to-heritage-500") @db.VarChar(100)
+  active      Boolean   @default(true)
+  order       Int       @default(0)
+  startDate   DateTime?
+  endDate     DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([active])
+  @@index([order])
+  @@map("promo_banners")
+}
+
+// Chat Conversations for Live Support
+model chat_conversations {
+  id           Int             @id @default(autoincrement())
+  sessionId    String          @unique @db.VarChar(100)
+  visitorName  String?         @db.VarChar(100)
+  visitorEmail String?         @db.VarChar(255)
+  status       String          @default("active") @db.VarChar(20) // active, closed, pending
+  assignedTo   Int?
+  lastMessage  String?         @db.Text
+  lastActivity DateTime        @default(now())
+  metadata     Json?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  messages     chat_messages[]
+
+  @@index([status])
+  @@index([assignedTo])
+  @@index([createdAt])
+}
+
+// Chat Messages
+model chat_messages {
+  id             Int                @id @default(autoincrement())
+  conversationId Int
+  senderType     String             @db.VarChar(20) // user, agent, system
+  senderName     String?            @db.VarChar(100)
+  content        String             @db.Text
+  isRead         Boolean            @default(false)
+  createdAt      DateTime           @default(now())
+  conversation   chat_conversations @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@index([senderType])
+  @@index([createdAt])
+}
+
+// Chat Auto-Responses
+model chat_auto_responses {
+  id        Int      @id @default(autoincrement())
+  trigger   String   @db.VarChar(255) // keyword or phrase to match
+  response  String   @db.Text
+  category  String?  @db.VarChar(100)
+  isActive  Boolean  @default(true)
+  priority  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([trigger])
+  @@index([isActive])
+}

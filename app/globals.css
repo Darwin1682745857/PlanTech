@@ -1,0 +1,323 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Khmer Font */
+@font-face {
+  font-family: 'Khmer OS Siemreap';
+  src: local('Khmer OS Siemreap'),
+       url('https://fonts.cdnfonts.com/s/14947/KhmerOSSiemreap.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.65rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.141 0.005 285.823);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.141 0.005 285.823);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.141 0.005 285.823);
+  --primary: oklch(0.646 0.222 41.116);
+  --primary-foreground: oklch(0.98 0.016 73.684);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.967 0.001 286.375);
+  --muted-foreground: oklch(0.552 0.016 285.938);
+  --accent: oklch(0.967 0.001 286.375);
+  --accent-foreground: oklch(0.21 0.006 285.885);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.98 0.016 73.684);
+  --border: oklch(0.92 0.004 286.32);
+  --input: oklch(0.92 0.004 286.32);
+  --ring: oklch(0.75 0.183 55.934);
+  --chart-1: oklch(0.837 0.128 66.29);
+  --chart-2: oklch(0.705 0.213 47.604);
+  --chart-3: oklch(0.646 0.222 41.116);
+  --chart-4: oklch(0.553 0.195 38.402);
+  --chart-5: oklch(0.47 0.157 37.304);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.141 0.005 285.823);
+  --sidebar-primary: oklch(0.646 0.222 41.116);
+  --sidebar-primary-foreground: oklch(0.98 0.016 73.684);
+  --sidebar-accent: oklch(0.967 0.001 286.375);
+  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
+  --sidebar-border: oklch(0.92 0.004 286.32);
+  --sidebar-ring: oklch(0.75 0.183 55.934);
+  
+  /* Cambodia Color Palette - Orange (#FF7A3D) */
+  --cambodia-50: #FFF4ED;
+  --cambodia-100: #FFE4D5;
+  --cambodia-200: #FFCBAA;
+  --cambodia-300: #FFB27F;
+  --cambodia-400: #FF9254;
+  --cambodia-500: #FF7A3D;
+  --cambodia-600: #E85D1F;
+  --cambodia-700: #D14717;
+  --cambodia-800: #A83511;
+  --cambodia-900: #7F280C;
+  
+  /* Temple Color Palette - Teal (#00BCD4) */
+  --temple-50: #E0F7FA;
+  --temple-100: #B2EBF2;
+  --temple-200: #80DEEA;
+  --temple-300: #4DD0E1;
+  --temple-400: #26C6DA;
+  --temple-500: #00BCD4;
+  --temple-600: #00ACC1;
+  --temple-700: #0097A7;
+  --temple-800: #00838F;
+  --temple-900: #006064;
+  
+  /* Heritage Color Palette - Coral (#FF6B35) */
+  --heritage-50: #FFF1EE;
+  --heritage-100: #FFE1D6;
+  --heritage-200: #FFC2AC;
+  --heritage-300: #FFA383;
+  --heritage-400: #FF8359;
+  --heritage-500: #FF6B35;
+  --heritage-600: #E85618;
+  --heritage-700: #D14612;
+  --heritage-800: #A8370D;
+  --heritage-900: #7F2908;
+}
+
+.dark {
+  --background: oklch(0.141 0.005 285.823);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.21 0.006 285.885);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.21 0.006 285.885);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.705 0.213 47.604);
+  --primary-foreground: oklch(0.98 0.016 73.684);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.274 0.006 286.033);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+  --accent: oklch(0.274 0.006 286.033);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.408 0.123 38.172);
+  --chart-1: oklch(0.837 0.128 66.29);
+  --chart-2: oklch(0.705 0.213 47.604);
+  --chart-3: oklch(0.646 0.222 41.116);
+  --chart-4: oklch(0.553 0.195 38.402);
+  --chart-5: oklch(0.47 0.157 37.304);
+  --sidebar: oklch(0.21 0.006 285.885);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.705 0.213 47.604);
+  --sidebar-primary-foreground: oklch(0.98 0.016 73.684);
+  --sidebar-accent: oklch(0.274 0.006 286.033);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.408 0.123 38.172);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  
+  /* Cambodia Colors */
+  --color-cambodia-50: var(--cambodia-50);
+  --color-cambodia-100: var(--cambodia-100);
+  --color-cambodia-200: var(--cambodia-200);
+  --color-cambodia-300: var(--cambodia-300);
+  --color-cambodia-400: var(--cambodia-400);
+  --color-cambodia-500: var(--cambodia-500);
+  --color-cambodia-600: var(--cambodia-600);
+  --color-cambodia-700: var(--cambodia-700);
+  --color-cambodia-800: var(--cambodia-800);
+  --color-cambodia-900: var(--cambodia-900);
+  
+  /* Temple Colors */
+  --color-temple-50: var(--temple-50);
+  --color-temple-100: var(--temple-100);
+  --color-temple-200: var(--temple-200);
+  --color-temple-300: var(--temple-300);
+  --color-temple-400: var(--temple-400);
+  --color-temple-500: var(--temple-500);
+  --color-temple-600: var(--temple-600);
+  --color-temple-700: var(--temple-700);
+  --color-temple-800: var(--temple-800);
+  --color-temple-900: var(--temple-900);
+  
+  /* Heritage Colors */
+  --color-heritage-50: var(--heritage-50);
+  --color-heritage-100: var(--heritage-100);
+  --color-heritage-200: var(--heritage-200);
+  --color-heritage-300: var(--heritage-300);
+  --color-heritage-400: var(--heritage-400);
+  --color-heritage-500: var(--heritage-500);
+  --color-heritage-600: var(--heritage-600);
+  --color-heritage-700: var(--heritage-700);
+  --color-heritage-800: var(--heritage-800);
+  --color-heritage-900: var(--heritage-900);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .line-clamp-1 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+  
+  .line-clamp-2 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  
+  .line-clamp-3 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+  
+  /* Hide scrollbar but keep functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  
+  /* Custom ring widths */
+  .ring-3 {
+    --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+    --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+    box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  }
+  
+  /* Hover scale */
+  .hover\:scale-102:hover {
+    transform: scale(1.02);
+  }
+}
+
+/* Custom animations for dashboard */
+@keyframes blob {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  33% {
+    transform: translate(30px, -50px) scale(1.1);
+  }
+  66% {
+    transform: translate(-20px, 20px) scale(0.9);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+
+.animate-blob {
+  animation: blob 7s infinite;
+}
+
+/* Khmer text styling */
+.khmer-text {
+  font-family: 'Khmer OS Siemreap', 'Noto Sans Khmer', sans-serif;
+}
+
+/* Apply Khmer font to Select dropdowns containing Khmer text */
+[role="option"],
+[role="combobox"] {
+  font-family: var(--font-geist-sans), 'Khmer OS Siemreap', 'Noto Sans Khmer', sans-serif;
+}
+
+.animation-delay-2000 {
+  animation-delay: 2s;
+}
+
+.animation-delay-4000 {
+  animation-delay: 4s;
+}
+
+/* Leaflet custom popup styling */
+.custom-leaflet-popup .leaflet-popup-content-wrapper {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  padding: 0;
+  border: 1px solid #e5e7eb;
+}
+
+.custom-leaflet-popup .leaflet-popup-content {
+  margin: 0;
+  min-width: 150px;
+}
+
+.custom-leaflet-popup .leaflet-popup-tip {
+  background: white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+}
+
+/* Ensure popup is always on top */
+.leaflet-popup {
+  z-index: 1000 !important;
+}
+
+/* Style the popup close button if needed */
+.leaflet-popup-close-button {
+  display: none !important;
+}
